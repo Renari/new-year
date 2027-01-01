@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090f20">
+<title>Midnight 2027 · New Year around the world</title>
+<style>
+:root{color-scheme:dark;--bg:#090f20;--text:#f5f7ff;--dim:#a1adc7;--rule:#253049;--accent:#ffce78;--day:#b0c9eb;--night:#213355;--ocean:#122840;--border:#6081aa;--gutter:clamp(18px,3.1vw,72px);font:15px/1.4 "Inter","Segoe UI",Arial,sans-serif;color:var(--text);background:var(--bg);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:540px;height:100dvh;display:flex;flex-direction:column;overflow-x:hidden}
+button,input{font:inherit;color:inherit;cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0;background:none;border:0}
+button:disabled{opacity:.32;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;flex:none}
+header,nav,.brand,.clock,.legend,.legend span,.pair,.transport,.row,.place,.timeline,.wave-title,.wave-list{display:flex;align-items:center}
+header{position:relative;z-index:5;padding:0 var(--gutter);height:clamp(72px,9.5vh,100px);flex:none;border-bottom:1px solid var(--rule);justify-content:space-between;gap:20px}
+.brand{gap:14px}
+.logo{width:43px;height:43px;color:var(--accent)}
+h1{margin:0;white-space:nowrap;font-size:clamp(25px,2.25vw,38px);font-weight:650;letter-spacing:-.045em;line-height:1.1}
+h1 span{color:var(--accent);font-weight:500}
+nav{gap:22px}
+.clock{gap:13px}
+#time{font-size:clamp(18px,1.5vw,26px);font-weight:550;letter-spacing:.02em}
+#date,.utc{color:var(--dim);font-size:13px}
+.utc{margin-left:5px;font-size:12px;letter-spacing:.06em}
+#live{gap:7px;color:#77ebc2;background:#123033;border:1px solid #23514e;border-radius:20px;line-height:1;padding:7px 11px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:700}
+#live:before{content:"";background:currentColor;width:6px;height:6px;border-radius:50%;box-shadow:0 0 8px #76f1c890}
+#live.preview{color:var(--accent);background:#2a2320;border-color:#5d4731}
+#live.preview:before{display:none}
+.pair{gap:7px;border-left:1px solid var(--rule);padding-left:18px}
+.icon{height:34px;width:34px;border-radius:8px;color:#c7d1e7}
+.icon:hover:not(:disabled),.icon[aria-expanded=true]{color:white;background:#ffffff12}
+.legend{gap:21px;font-size:13px;color:#c5cee3}
+.legend span{gap:9px;white-space:nowrap}
+.legend i{width:16px;height:12px;border-radius:3px;background:var(--day);border:1px solid #ffffff2b}
+.legend span+span i{background:var(--night);border-color:var(--border)}
+main{position:relative;overflow:hidden;min-height:0;flex:1;isolation:isolate;background:#080f20}
+#map,#beam{position:absolute;inset:0;width:100%;height:100%;display:block}
+#map{touch-action:none;z-index:1}#shade{position:absolute;inset:0;background:#02071899}#beam{z-index:2}.marker,.zooms,#info,.tip{z-index:3}
+#beam,.marker,.tip{pointer-events:none}
+.marker{position:absolute;top:14px;background:var(--accent);color:#20180d;box-shadow:0 2px 20px #0005,0 0 22px color-mix(in srgb,var(--accent) 16%,transparent);font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.13em;padding:6px 11px;border-radius:5px;display:flex;gap:7px;align-items:center}
+.marker svg{width:15px;height:15px;stroke-width:2.1}
+.marker span{border-left:1px solid #20180d55;padding-left:8px;margin-left:1px;letter-spacing:.04em;font-weight:650}
+.marker:after{content:"";position:absolute;top:100%;left:var(--pin,50%);border:5px solid transparent;border-top-color:var(--accent);transform:translateX(-50%)}
+.zooms{position:absolute;right:var(--gutter);bottom:20px;background:#0b1325dc;border:1px solid #ffffff29;border-radius:9px;display:grid;box-shadow:0 3px 12px #0002}
+.zooms button{height:35px;width:36px;border-radius:0}
+.zooms button+button{border-top:1px solid #ffffff20}
+#info{position:absolute;left:var(--gutter);bottom:18px;height:27px;width:27px;color:#a9b9d1}
+.tip.tip{position:absolute;padding:9px 13px;background:#080f20f5;box-shadow:0 4px 18px #0005;border:1px solid #ffffff30;border-radius:8px;font-size:14px;z-index:4;max-width:90%}
+.tip small{display:block;color:var(--dim);font-size:12px;margin-top:3px}
+footer{border-top:1px solid var(--rule);padding:0 var(--gutter);background:linear-gradient(180deg,#0e172b,#090f20);flex:none;position:relative}
+.timeline{height:clamp(73px,9vh,100px);gap:clamp(18px,2vw,36px)}
+.transport{gap:5px}
+#toggleTimeline{border:1px solid #ffffff24;width:32px;height:32px}
+.timeline.compact{height:38px;gap:16px}
+.compact .transport,.compact .tick span{display:none}
+.compact .track{height:37px}
+.compact #toggleTimeline svg{transform:rotate(180deg)}
+#play{width:39px;height:39px;border-radius:50%;background:var(--accent);color:#171317}
+#play:hover{filter:brightness(1.13)}
+#play svg{width:17px;height:17px;fill:currentColor}
+.track{flex:1;position:relative;height:53px;min-width:0;margin-right:3px;--pct:0%}
+.rail,.fill{position:absolute;height:3px;top:17px;left:0;right:0;border-radius:5px;background:#34435e}
+.fill{width:var(--pct);background:var(--accent)}
+#slider{opacity:0;position:absolute;top:0;left:-8px;width:calc(100% + 16px);height:37px;margin:0;z-index:1;appearance:none;background:none}
+#slider::-webkit-slider-thumb{appearance:none;width:16px;height:16px}
+#slider::-moz-range-thumb{width:16px;height:16px;border:0}
+.knob{position:absolute;left:var(--pct);top:18.5px;transform:translate(-50%,-50%);width:13px;height:13px;background:var(--accent);border-radius:50%;box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 15%,transparent),0 0 13px #ffcf7440}
+#slider:focus-visible~.knob{outline:2px solid white;outline-offset:4px}
+.tick{position:absolute;top:16px;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#8292af}
+.tick.past{background:var(--accent)}
+.tick.major{height:9px;top:14px;border-radius:2px;width:2px}
+.tick span{font-size:11px;letter-spacing:.02em;position:absolute;top:18px;white-space:nowrap;left:50%;transform:translateX(-50%);color:var(--dim)}
+.tick.start span{left:0;transform:none}.tick.end span{left:auto;right:0;transform:none}
+.tick b{color:#dee6f7;font-weight:550}
+.waves{display:grid;grid-template-columns:1fr 1fr;padding:clamp(14px,2.1vh,28px) 0 clamp(17px,2.6vh,36px);border-top:1px solid var(--rule)}
+.wave{min-width:0;position:relative;padding-right:var(--gutter)}
+.wave+.wave{border-left:1px solid var(--rule);padding-left:var(--gutter);padding-right:0}
+.wave-title{gap:11px;white-space:nowrap;line-height:1.25;margin-bottom:11px;font-size:13px;color:var(--dim)}
+.wave-title strong{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:#b2bfd6;font-weight:650}
+.wave-title strong:has(+ span:empty):after{display:none}
+.wave-title strong:after{content:"";display:inline-block;margin:0 0 2px 11px;width:3px;height:3px;background:#627290;border-radius:50%}
+#count{color:var(--accent);font-weight:550}
+.wave-list{min-width:0;overflow:hidden;--gap:clamp(16px,1.7vw,30px);height:28px}
+.belt,.strip{display:flex;align-items:center;flex:none;width:max-content}
+.strip{gap:var(--gap)}
+.scrolling{mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 22px),transparent)}
+.scrolling .belt{gap:var(--gap);padding-right:var(--gap);animation:ticker var(--duration) linear infinite}
+@media(hover:hover){.wave:hover .belt{animation-play-state:paused}}
+.wave:has(.more:focus-visible) .belt,body:has(dialog[open]) .belt{animation-play-state:paused}
+@keyframes ticker{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){
+ .scrolling{overflow-x:auto;scrollbar-width:none;mask-image:none}
+ .scrolling .belt{animation:none}
+ .scrolling .strip[aria-hidden]{display:none}
+}
+.place{gap:9px;flex:none;white-space:nowrap;font-size:clamp(14px,1.07vw,19px);font-weight:500}
+.place img{width:26px;height:19px;object-fit:contain}
+.more{margin:-6px 0 -6px auto;gap:5px;height:28px;color:#c8d5ef;font-size:12px}
+.more svg{width:16px;height:16px}
+.more:hover{color:var(--accent)}
+dialog{padding:22px;border:1px solid #394965;border-radius:16px;background:#10192c;color:inherit;box-shadow:0 15px 60px #0008;width:min(410px,92vw);max-height:80dvh}
+dialog::backdrop{background:#0408118a;backdrop-filter:blur(4px)}
+h2{font-size:20px;letter-spacing:-.03em;margin:2px 25px 18px 0}
+.close{position:absolute;top:18px;right:16px}
+#details{display:grid;gap:14px}
+#details .place{white-space:normal}
+p{color:#bec9df;font-size:14px;margin:10px 0;line-height:1.6}
+a{color:var(--accent)}
+#presets{display:grid;gap:8px}
+#presets button{padding:10px 12px;justify-content:space-between;border-radius:8px;border:1px solid var(--rule)}
+#presets [aria-pressed=true]{border-color:var(--accent)}
+#presets i{display:inline-block;width:15px;height:15px;border-radius:50%;margin-left:4px;border:1px solid #ffffff30}
+#colors{margin:16px 0;display:grid;gap:9px;color:#c8d4eb;font-size:14px}
+#colors label{display:flex;align-items:center;justify-content:space-between}
+input[type=color]{width:36px;height:25px;border:none;padding:0;background:none}
+#reset{color:var(--accent);font-size:14px}
+@media(min-width:1180px){.legend{position:absolute;left:50%;transform:translateX(-50%)}}
+@media(max-width:1050px){
+ #date{display:none}.legend{gap:14px;font-size:12px}.legend span{gap:6px}nav{gap:12px}.pair{padding-left:10px;gap:1px}
+ .tick.optional span{display:none}
+}
+@media(max-width:820px){
+ .legend{position:absolute;top:calc(100% + 14px);left:var(--gutter);pointer-events:none;display:flex;gap:18px;text-shadow:0 1px 4px #000,0 1px 4px #000}
+ .marker{top:40px}
+ .legend i{width:12px;height:10px}.legend span{gap:7px}.brand{gap:9px}.logo{width:35px;height:35px}
+ .wave-title{gap:8px;font-size:12px}
+ .wave-title strong{font-size:10px}
+ .timeline{gap:14px}.transport{gap:1px}.wave-list{--gap:14px}
+}
+@media(max-width:640px){
+ body{min-height:590px}
+ header{height:96px;flex-wrap:wrap;align-content:center;gap:8px;padding-bottom:3px}
+ nav{margin-left:auto}.pair{border:0;padding:0;gap:4px}
+ .clock{position:absolute;left:var(--gutter);right:var(--gutter);bottom:10px;gap:9px}
+ #date{display:block;margin-left:auto;font-size:12px}
+ #live{padding:5px 9px;font-size:10px}#time{font-size:16px}
+ .brand,.pair{margin-bottom:29px}
+ .legend{top:calc(100% + 13px);display:flex;gap:16px;font-size:11px}
+ .marker{top:42px;font-size:9px;padding:5px 8px}
+ .waves{grid-template-columns:1fr;gap:16px;padding:14px 0 18px}
+ .wave,.wave+.wave{padding:0;border:0}
+ .wave-title{margin-bottom:6px}
+ .place img{width:23px;height:16px}.place{gap:6px;font-size:14px}.wave-list{height:25px}
+ .timeline{height:65px;gap:13px}
+ #toggleTimeline{width:28px;height:30px}
+ .transport .icon{width:24px}#play{width:33px;height:33px}.transport{gap:4px}
+ .tick span{font-size:10px}.tick b,.tick.minor span{display:none}
+ .zooms{right:14px;bottom:12px}.zooms button{height:32px;width:32px}#info{bottom:12px;left:14px}
+}
+@media(max-width:365px){.tick.center span{display:none}}
+@media(max-height:580px) and (min-width:641px){
+ body{min-height:355px}header{height:52px}.logo{width:31px;height:31px}h1{font-size:22px}
+ .waves{padding:8px 0}.wave-title{margin-bottom:3px}.wave-list{height:23px}.timeline{height:56px}
+}
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="triangle" viewBox="0 0 24 24"><path d="M6 3.5 20 12 6 20.5Z"/></symbol>
+ <symbol id="bars" viewBox="0 0 24 24"><path d="M6 4h3v16H6zM15 4h3v16h-3z"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+ <symbol id="collapse" viewBox="0 0 24 24"><path d="M9 4v5H4m11-5v5h5M4 15h5v5m6 0v-5h5"/></symbol>
+</svg>
+<header>
+ <div class="brand">
+  <svg viewBox="-24 -24 48 48" class="logo" aria-hidden="true"><g id="spark"></g><path fill="currentColor" stroke="none" d="M0-7Q1-1 7 0 1 1 0 7-1 1-7 0-1-1 0-7"/></svg>
+  <h1>Midnight <span>2027</span></h1>
+ </div>
+ <div class="legend"><span><i></i>Still in 2026</span><span><i></i>In 2027</span></div>
+ <nav aria-label="Display">
+  <div class="clock"><button id="live" title="Follow the current time">Live</button><span id="date"></span><span><time id="time"></time><span class="utc">UTC</span></span></div>
+  <div class="pair">
+   <button class="icon" id="palette" title="Map colors" aria-label="Map colors"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2c1.85 0 2.5-1.95 1.4-3.2-1.6-1.9-.5-3.8 1.5-3.8h1.8c2.1 0 3.1-1.5 3.1-3.7C21 6.4 17 3 12 3Z"/><g fill="currentColor" stroke="none"><circle cx="7.2" cy="12.6" r="1.3"/><circle cx="9.1" cy="8.3" r="1.3"/><circle cx="13.6" cy="7.3" r="1.3"/><circle cx="17" cy="10.1" r="1.3"/></g></svg></button>
+   <button class="icon" id="full" title="Full screen" aria-label="Full screen"><svg><use href="#expand"/></svg></button>
+  </div>
+ </nav>
+</header>
+<main id="stage" aria-label="New Year around the world">
+ <div id="shade"></div>
+ <canvas id="map" role="img" aria-label="The midnight line moves west. Each time zone turns dark when its local calendar reaches 2027."></canvas>
+ <canvas id="beam" aria-hidden="true"></canvas>
+ <div class="marker" id="marker"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Midnight <span id="stamp"></span></div>
+ <div class="tip" id="tip" hidden></div>
+ <div class="zooms">
+  <button class="icon" id="plus" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+  <button class="icon" id="minus" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button class="icon" id="fit" title="Fit world map" aria-label="Fit world map" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></button>
+ </div>
+ <button class="icon" id="info" title="About the map and data" aria-label="About the map and data"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg></button>
+</main>
+<footer>
+ <section class="timeline" id="timeline" aria-label="Midnight timeline">
+  <div class="transport" id="transport">
+   <button class="icon" id="prev" title="Previous crossing" aria-label="Previous crossing"><svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 9 12l10 7Z" fill="currentColor"/></svg></button>
+   <button id="play" title="Play the sweep" aria-label="Play the sweep"><svg><use href="#triangle"/></svg></button>
+   <button class="icon" id="next" title="Next crossing" aria-label="Next crossing"><svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7Z" fill="currentColor"/></svg></button>
+  </div>
+  <div class="track" id="track">
+   <div class="rail"></div><div class="fill"></div><div id="ticks"></div>
+   <input type="range" id="slider" aria-label="Explore midnight crossings in UTC" min="0" max="1500" step="1"><div class="knob"></div>
+  </div>
+  <button id="toggleTimeline" class="icon" aria-controls="transport" aria-expanded="true" aria-label="Collapse playback controls" title="Collapse playback controls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
+ </section>
+ <div class="waves">
+  <section class="wave"><div class="wave-title"><strong id="latestLabel">Latest arrivals</strong><span id="latestTime"></span></div><div class="wave-list" id="latestList"></div></section>
+  <section class="wave"><div class="wave-title"><strong id="nextLabel">Up next</strong><span id="nextTime"></span><span id="count"></span></div><div class="wave-list" id="nextList"></div></section>
+ </div>
+</footer>
+<dialog id="modal" aria-labelledby="heading">
+ <button id="close" class="icon close" aria-label="Close"><svg><use href="#cross"/></svg></button>
+ <h2 id="heading"></h2>
+ <div id="details"></div>
+ <div id="options" hidden><div id="presets"></div><div id="colors"></div><button id="reset">Reset to Midnight</button></div>
+ <div id="about" hidden>
+  <p>The line follows midnight by longitude, moving west 15° each hour. Land darkens at local midnight, so the edges follow time zones and can fall on either side of the line. City lights are illustrative.</p>
+  <p>Drag the timeline to explore the 25 hours from Kiribati’s Line Islands to American Samoa and Niue. Use the arrows to step between crossings or play the sweep. Select Go live to return to the current time.</p>
+  <p>The chevron beside the timeline hides or restores the playback controls. Hover over a scrolling row to pause it, or select its list icon to see every place at once.</p>
+  <p>Countries and territories with multiple time zones appear at each crossing. Borders are simplified. The map omits Antarctica.</p>
+  <p>Map data from <a href="https://www.naturalearthdata.com/">Natural Earth</a> and <a href="https://github.com/evansiroky/timezone-boundary-builder">Time Zone Boundary Builder</a>, derived from <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> under <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>. Flags from Noto Emoji.</p>
+ </div>
+</dialog>
+<script>
+'use strict';
+__DATA__
+__APP__
+</script>
+</body>
+</html>
